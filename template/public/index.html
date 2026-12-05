@@ -305,7 +305,7 @@ button:focus-visible{outline:2px solid var(--tx);outline-offset:3px}
     <label class="switch" style="margin-left:auto"><input type="checkbox" id="shPermanent">永久有效（默认 30 天）</label>
     <button id="shGen" class="b-secondary">＋ 生成新链接</button>
   </div>
-  <p class="tip" style="margin-bottom:10px">模特打开链接只看到这一场的照片，无法上传，与其他场次互相隔离。复制链接发给模特即可。链接快照保存在服务器，服务重启后可能失效，重新生成即可。</p>
+  <p class="tip" style="margin-bottom:10px">模特打开链接只看到这一场的照片，无法上传，与其他场次互相隔离。复制链接发给模特即可。单场最多 1GB（约 2500 张 1280px 预览图），超大批次请分批发布。链接快照保存在服务器，服务重启后可能失效，重新生成即可。</p>
   <div id="shNew" class="share-new" hidden></div>
   <div id="shList"></div>
 </section>
@@ -336,7 +336,7 @@ button:focus-visible{outline:2px solid var(--tx);outline-offset:3px}
   </div>
 </div>
 
-<div id="drop" class="dropzone">把 JPG 拖到这里，或点击选择文件 · 自动压缩为长边 1600px 预览图 · 同场次同名图片可选择跳过或覆盖</div>
+<div id="drop" class="dropzone">把 JPG 拖到这里，或点击选择文件 · 自动压缩为长边 1280px 预览图 · 同场次同名图片可选择跳过或覆盖</div>
 <input id="fileInput" type="file" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
 <main id="grid" class="photo-grid"><div class="empty">输入场次名后上传照片</div></main>
 
@@ -981,20 +981,20 @@ $("#copyAiPrompt").onclick=async()=>{
   }
 };
 
-/* 上传：浏览器端压缩（长边 1600 / 质量 0.85），拖原图也能用 */
+/* 上传：浏览器端压缩（长边 1280 / 质量 0.8），拖原图也能用 */
 async function compressImage(file){
   const bitmap=await createImageBitmap(file);
   let c;
   try{
     // 已导出的合规 JPG 直接上传，省去再次编码，也保留原有画质。
-    if(/\.jpe?g$/i.test(file.name)&&file.size<=900*1024&&Math.max(bitmap.width,bitmap.height)<=1600)return file;
-    const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+    if(/\.jpe?g$/i.test(file.name)&&file.size<=900*1024&&Math.max(bitmap.width,bitmap.height)<=1280)return file;
+    const scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));
     c=document.createElement("canvas");
     for(let size=0;size<4;size++){
       const s=scale*Math.pow(.8,size);
       c.width=Math.round(bitmap.width*s)||1;c.height=Math.round(bitmap.height*s)||1;
       c.getContext("2d").drawImage(bitmap,0,0,c.width,c.height);
-      for(const quality of [.85,.72,.6,.48,.36]){
+      for(const quality of [.8,.7,.6,.5,.4]){
         const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",quality));
         if(!blob)throw new Error("图片压缩失败");
         if(blob.size<=900*1024)return blob;

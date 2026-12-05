@@ -14,7 +14,7 @@ npm start
 ## 使用顺序
 
 1. 输入场次名（如 `2026-11-26 人像`）
-2. 把 JPG 拖进上传区（自动压到长边 1600 / ≤900KB）
+2. 把 JPG 拖进上传区（自动压到长边 1280 / ≤900KB）
 3. 勾选照片 → 「暂存」或「✓ 确认选片」
 4. 「🔗 模特链接」→ 生成 → 复制 `/m/<token>` 发给模特
 5. 模特提交后，在「📋 选片结果」复制文件名或 AI 整理提示词
@@ -37,6 +37,8 @@ npm start
 - 配色：HTML 顶部 `:root` 的 CSS 变量
 - 分享有效期：`server.js` 的 `SHARE_TTL_MS`
 - 单张大小：`server.js` 的 `MAX_IMAGE_BYTES`、`local-api.js` 里的 900KB 判断
+- 单场/总量上限：`server.js` 的 `MAX_SHARE_BYTES`、`MAX_TOTAL_BYTES`（默认 1GB / 4GB，可用环境变量覆盖）与 `local-api.js` 的 `MAX_PUBLISH_BYTES`
+- 预览尺寸与质量：`public/index.html` 的 `compressImage()`
 - 端口：环境变量 `PORT`（默认 8000）
 
 ## 部署
@@ -47,5 +49,5 @@ npm start
 ## 注意
 
 - 照片库在浏览器 IndexedDB：换设备/换域名看不到
-- 服务端链接快照是临时的：实例重启后需重新生成
+- 服务端链接快照是临时的：只存在实例临时磁盘，实例重启/重新部署后需重新生成
 - 密码不可找回，忘记只能清除本站 localStorage 后重设

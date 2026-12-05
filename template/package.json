@@ -1,8 +1,8 @@
 {
   "name": "photoshoot-picker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "摄影选片工作台：本机 IndexedDB 选片库 + 可分享的模特选片链接",
+  "description": "摄影选片工作台：本机 IndexedDB 选片库 + 单场最高 1GB 的可分享模特选片链接",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

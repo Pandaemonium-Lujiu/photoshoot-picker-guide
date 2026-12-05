@@ -12,6 +12,7 @@
   const DB_VERSION = 1;
   const nativeFetch = window.fetch.bind(window);
   let dbPromise = null;
+  const MAX_PUBLISH_BYTES = 1024 * 1024 * 1024;
 
   // 让 /img/<key> 的图片请求由 Service Worker 从 IndexedDB 直出
   if ("serviceWorker" in navigator) {
@@ -183,7 +184,7 @@
     const blob = init && init.body;
     if (!(blob instanceof Blob) || !blob.size) return jsonResponse({ error: "空文件" }, 400);
     if (blob.size > 900 * 1024) {
-      return jsonResponse({ error: "单张超过 900KB，请导出长边 1600px 左右的预览图" }, 413);
+      return jsonResponse({ error: "单张超过 900KB，请导出长边 1280px 左右的预览图" }, 413);
     }
     const parts = key.split("/");
     const session = parts[0];
@@ -347,8 +348,8 @@
       return jsonResponse({ error: "这个场次还没有照片，先上传后再生成链接" }, 400);
     }
     const total = photos.reduce((sum, photo) => sum + Number(photo.size || 0), 0);
-    if (total > 30 * 1024 * 1024) {
-      return jsonResponse({ error: "本场照片约 " + fmtBytes(total) + "，超过单次发布上限 30MB，请分批发布" }, 413);
+    if (total > MAX_PUBLISH_BYTES) {
+      return jsonResponse({ error: "本场照片约 " + fmtBytes(total) + "，超过单次发布上限 " + fmtBytes(MAX_PUBLISH_BYTES) + "，请分批发布" }, 413);
     }
 
     setStatus("正在创建模特链接…");
